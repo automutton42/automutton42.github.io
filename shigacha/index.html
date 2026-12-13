@@ -42,12 +42,12 @@ h1{text-align:center;font-weight:400;font-size:22px;letter-spacing:.3em;padding-
 <script>
 // ===== 設定 =====
 const CREDIT='花野わかれ';
-// 何連にするか（URL末尾に ?n=2 を付けてもその回数になる。画面には出ない）
+// 何連にするか（URL末尾に ?n=1 / ?n=2 を付けるとその回数になる。画面には出ない）
 const COUNT=Math.min(5,Math.max(1,+new URLSearchParams(location.search).get('n')||3));
 // フォントと出やすさ（数字が大きいほど出やすい）
 const FONTS={'Hina Mincho':5,'Yuji Mai':1,'Yuji Syuku':1,'Shippori Mincho':1,'Zen Old Mincho':1,'Kaisei Opti':1};
 function pickFont(){const e=Object.entries(FONTS);let r=Math.random()*e.reduce((a,x)=>a+x[1],0);for(const[f,w]of e){if((r-=w)<0)return f}return e[0][0]}
-const CHUNK=128, WAIT=0; // 印刷が乱れたらWAITを20に
+const CHUNK=128, WAIT=20; // 動作確認済みの値（0にすると印刷がずれる）
 let POEMS=[`最後まで大事にしてくれなんて仕方ないよね夢で見る夢`,`まばたきのたびに短くなる朝よ`,`春一番　鯨は空に　日は沖に`];
 // ===============
 const $=i=>document.getElementById(i),Z=ms=>new Promise(r=>setTimeout(r,ms)),L=t=>$('log').textContent=t;
@@ -93,9 +93,9 @@ async function printLabel(cv){const W=384,H=LH,c=document.createElement('canvas'
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(cv,32,0);
  const d=g.getImageData(0,0,W,H).data,r=new Uint8Array(48*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i]*.299+d[i+1]*.587+d[i+2]*.114<128)r[y*48+(x>>3)]|=0x80>>(x&7)}
- await w([27,78,13,5]);await w([27,78,4,15]);await w([31,17,10]);await w([29,118,48,0,48,0,H&255,H>>8]);
+ await w([27,78,13,5]);await Z(30);await w([27,78,4,15]);await Z(30);await w([31,17,10]);await Z(30);await w([29,118,48,0,48,0,H&255,H>>8]);
  for(let k=0;k<r.length;k+=CHUNK){await w(r.subarray(k,k+CHUNK));if(WAIT)await Z(WAIT)}
- const fin=new Promise(res=>{done=res;setTimeout(res,15000)});await w([31,240,5,0,31,240,3,0]);await fin;done=null}
+ await Z(300);const fin=new Promise(res=>{done=res;setTimeout(res,15000)});await w([31,240,5,0,31,240,3,0]);await fin;done=null;await Z(500)}
 $('st').onclick=async()=>{if(!navigator.bluetooth){L('iPhoneはBluefy、AndroidはChromeで開いてください');return}
  try{const U='0000ff00-0000-1000-8000-00805f9b34fb';dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U]});
  const s=await(await dev.gatt.connect()).getPrimaryService(U);
