@@ -56,7 +56,7 @@ let C=null,done=null,dev=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 async function prep(){const all=[...new Set(POEMS.join('')+CREDIT+'詩のシールガチャ')].join('');
  await Promise.all(Object.keys(FONTS).filter(f=>FONTS[f]>0).map(f=>document.fonts.load('24px "'+f+'"',all).catch(()=>{})));
- L(POEMS.length+'編・準備完了'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'（オフライン可）':''))}
+ L('v2 '+POEMS.length+'編・準備完了'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'（オフライン可）':''))}
 fetch('poems.txt',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
  const a=t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);if(a.length)POEMS=a}).catch(()=>{}).then(()=>{L('読み込み中…');return prep()});
 (()=>{const rows=['あかさたなはまやらわ','いきしちにひみゆり','うくすつぬふむる'],K=$('keys');let h='';
